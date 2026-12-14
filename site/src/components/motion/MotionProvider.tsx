@@ -1,40 +1,32 @@
 "use client";
 
 import { useEffect } from "react";
-import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-let lenisInstance: Lenis | null = null;
-
-/** Smooth-scroll to an anchor or a pixel offset, used by nav links and back-to-top. */
+/** Smooth-scroll to an anchor (80px below the fixed header) or a pixel offset; used by nav links and back-to-top. */
 export function scrollToTarget(target: string | number) {
-  if (lenisInstance) lenisInstance.scrollTo(target, { offset: typeof target === "string" ? -80 : 0 });
-  else if (typeof target === "number") window.scrollTo({ top: target, behavior: "smooth" });
-  else document.querySelector(target)?.scrollIntoView({ behavior: "smooth" });
+  const el = typeof target === "string" ? document.querySelector(target) : null;
+  const top = typeof target === "number" ? target : el ? el.getBoundingClientRect().top + window.scrollY - 80 : null;
+  if (top !== null) window.scrollTo({ top, behavior: "smooth" });
 }
 
 /**
  * Global motion layer:
- *  - Lenis smooth scrolling synced with GSAP ScrollTrigger
+ *  - native scrolling (a JS smooth-scroll library made wheel scrolling feel laggy)
  *  - AOS-style reveals for any [data-reveal] element
  *  - mouse parallax for [data-parallax-wrap] > [data-depth]
  *  - scroll parallax ([data-speed]) and scroll zoom ([data-zoom])
+ *  - pausing looping CSS/SVG animations in anything off-screen
  */
+
+// Containers whose looping animations should stop while off-screen
+const ANIM_SCOPES = ".project-art, .marquee, figure, .skill-wall, [data-anim-scope]";
 export default function MotionProvider() {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // Smooth scroll
-    if (!reduced) {
-      lenisInstance = new Lenis({ lerp: 0.1, smoothWheel: true, anchors: { offset: -80 } });
-      lenisInstance.on("scroll", ScrollTrigger.update);
-      const tick = (time: number) => lenisInstance?.raf(time * 1000);
-      gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
-    }
 
     // Reveal on scroll (re-scans when new nodes mount, e.g. project filter)
     const io = new IntersectionObserver(
@@ -45,11 +37,30 @@ export default function MotionProvider() {
             io.unobserve(e.target);
           }
         }),
-      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" },
+      { threshold: 0.1, rootMargin: "0px 0px -20px 0px" },
     );
-    const scan = () => document.querySelectorAll("[data-reveal]:not(.is-in)").forEach((el) => io.observe(el));
+    // Off-screen containers get .anim-off (CSS pauses their animations) and their SVG timelines paused
+    const pause = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const off = !e.isIntersecting;
+          e.target.classList.toggle("anim-off", off);
+          const svgs = e.target instanceof SVGSVGElement ? [e.target] : Array.from(e.target.querySelectorAll("svg"));
+          svgs.forEach((s) => (off ? s.pauseAnimations() : s.unpauseAnimations()));
+        }),
+      { rootMargin: "150px 0px" },
+    );
+
+    const scan = () => {
+      document.querySelectorAll("[data-reveal]:not(.is-in)").forEach((el) => io.observe(el));
+      document.querySelectorAll(ANIM_SCOPES).forEach((el) => pause.observe(el));
+    };
     scan();
-    const mo = new MutationObserver(scan);
+    // re-scan when new nodes mount, at most once per frame
+    let pending = 0;
+    const mo = new MutationObserver(() => {
+      if (!pending) pending = requestAnimationFrame(() => ((pending = 0), scan()));
+    });
     mo.observe(document.body, { childList: true, subtree: true });
 
     // Mouse parallax
@@ -98,11 +109,11 @@ export default function MotionProvider() {
 
     return () => {
       io.disconnect();
+      pause.disconnect();
       mo.disconnect();
+      cancelAnimationFrame(pending);
       cleanups.forEach((c) => c());
       ctx.revert();
-      lenisInstance?.destroy();
-      lenisInstance = null;
     };
   }, []);
 

@@ -9,7 +9,8 @@ import Breadcrumb from "@/components/case-study/Breadcrumb";
 import { caseStudies, categories } from "@/data/case-studies";
 
 export const metadata: Metadata = {
-  title: "Case Studies · Aayush Patel",
+  title: "Case Studies",
+  alternates: { canonical: "/projects" },
   description: "Detailed engineering case studies: LLM orchestration, AI agents, MCP, retrieval, AI infrastructure and enterprise integrations.",
 };
 

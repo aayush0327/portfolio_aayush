@@ -55,7 +55,7 @@ export default function Toc({ items }: { items: Item[] }) {
       </nav>
 
       {/* Mobile */}
-      <nav aria-label="Table of contents" className="sticky top-0 z-30 -mx-4 border-y border-line bg-ink/90 px-4 backdrop-blur-xl lg:hidden">
+      <nav aria-label="Table of contents" className="sticky top-0 z-30 -mx-4 border-y border-line bg-ink/95 px-4 lg:hidden">
         <button
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
@@ -67,7 +67,7 @@ export default function Toc({ items }: { items: Item[] }) {
           </span>
           <Icon name="chevron" className={`size-4 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
-        {open && <div className="max-h-[60vh] overflow-y-auto pb-4" data-lenis-prevent>{list(() => setOpen(false))}</div>}
+        {open && <div className="max-h-[60vh] overflow-y-auto pb-4">{list(() => setOpen(false))}</div>}
       </nav>
     </>
   );

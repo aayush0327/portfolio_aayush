@@ -36,7 +36,6 @@ export type Block =
   | { type: "h3"; text: string }
   | { type: "list"; items: string[]; ordered?: boolean }
   | { type: "table"; head: string[]; rows: string[][]; caption?: string }
-  | { type: "mermaid"; code: string; caption: string }
   | { type: "flow"; flow: Flow; caption: string }
   | { type: "callout"; tone: "note" | "honest"; title?: string; text: string }
   | {

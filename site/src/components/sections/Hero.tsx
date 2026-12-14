@@ -157,10 +157,10 @@ function AskBox() {
 
 export default function Hero() {
   return (
-    <section id="home" className="noise relative overflow-hidden pt-36 lg:pt-44" data-parallax-wrap>
+    <section id="home" className="noise relative overflow-hidden pt-36 lg:pt-44" data-parallax-wrap data-anim-scope>
       {/* Background glow + grid */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-1/2 top-[-20%] size-[900px] -translate-x-1/2 rounded-full bg-accent/20 blur-[160px]" />
+        <div className="absolute left-1/2 top-[-20%] size-[1100px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(59,130,246,.22),transparent)]" />
         <div
           className="absolute inset-0 opacity-[0.07]"
           style={{

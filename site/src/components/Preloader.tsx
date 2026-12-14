@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Logo from "./ui/Logo";
 
-const COUNT_MS = 1600; // matches .preload-count in globals.css
+const COUNT_MS = 900; // matches .preload-count in globals.css
 
 /**
  * Percentage preloader around the logo; exits with a split-curtain slide.
@@ -32,13 +32,13 @@ export default function Preloader() {
         sessionStorage.setItem("preloader-seen", "1");
       } catch {}
       setDone(true);
-    }, Math.max(250, COUNT_MS + 150 - performance.now()));
+    }, Math.max(150, COUNT_MS + 100 - performance.now()));
     return () => clearTimeout(t);
   }, []);
 
   useEffect(() => {
     if (!done) return;
-    const t = setTimeout(() => setGone(true), 1100);
+    const t = setTimeout(() => setGone(true), 750);
     return () => clearTimeout(t);
   }, [done]);
 
@@ -47,11 +47,11 @@ export default function Preloader() {
   return (
     <div className="preload-failsafe fixed inset-0 z-[100] pointer-events-auto" aria-hidden={done}>
       <div
-        className="absolute inset-x-0 top-0 h-1/2 bg-smoke transition-transform duration-1000 ease-[cubic-bezier(.7,0,.3,1)]"
+        className="absolute inset-x-0 top-0 h-1/2 bg-smoke transition-transform duration-700 ease-[cubic-bezier(.7,0,.3,1)]"
         style={{ transform: done ? "translateY(-100%)" : "none" }}
       />
       <div
-        className="absolute inset-x-0 bottom-0 h-1/2 bg-smoke transition-transform duration-1000 ease-[cubic-bezier(.7,0,.3,1)]"
+        className="absolute inset-x-0 bottom-0 h-1/2 bg-smoke transition-transform duration-700 ease-[cubic-bezier(.7,0,.3,1)]"
         style={{ transform: done ? "translateY(100%)" : "none" }}
       />
       <div className={`absolute inset-0 grid place-items-center transition-opacity duration-300 ${done ? "opacity-0" : ""}`}>

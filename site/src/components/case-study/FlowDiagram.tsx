@@ -181,7 +181,7 @@ export default function FlowDiagram({ flow, caption }: { flow: Flow; caption: st
   return (
     <figure className="my-10" ref={ref}>
       <div className="overflow-hidden rounded-2xl border border-line bg-[#0B111C]">
-        <div className="overflow-x-auto" data-lenis-prevent-wheel>
+        <div className="overflow-x-auto">
           <svg
             viewBox={`0 0 ${width} ${height}`}
             width="100%"

@@ -32,7 +32,16 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const { slug } = await params;
   const cs = getCaseStudy(slug);
   if (!cs) return {};
-  return { title: `${cs.title}: ${cs.subtitle} · Aayush Patel`, description: cs.summary };
+  const url = `/projects/${cs.slug}`;
+  return {
+    // the layout's title template appends "· Aayush Patel"
+    title: `${cs.title}: ${cs.subtitle}`,
+    description: cs.summary,
+    keywords: cs.tags,
+    alternates: { canonical: url },
+    openGraph: { type: "article", url, title: cs.title, description: cs.summary },
+    twitter: { card: "summary_large_image", title: cs.title, description: cs.summary },
+  };
 }
 
 /** Sections that have content, in the standard order. */

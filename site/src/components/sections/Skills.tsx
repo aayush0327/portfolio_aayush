@@ -73,7 +73,7 @@ export default function Skills() {
 
   return (
     <section id="skills" className="section relative overflow-hidden">
-      <div className="pointer-events-none absolute -right-40 top-20 size-[500px] rounded-full bg-accent/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -right-40 top-20 size-[640px] bg-[radial-gradient(closest-side,rgba(59,130,246,.12),transparent)]" />
       <div className="container-x relative">
         <SectionTitle eyebrow="Technical Skills" title="The Toolbox Behind The Work" />
 

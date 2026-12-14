@@ -63,12 +63,12 @@ export default function Projects() {
                     <ProjectArt p={p} />
                   </div>
                   {/* Hover overlay with sliding icon */}
-                  <div className="absolute inset-0 grid place-items-center bg-ink/60 opacity-0 backdrop-blur-[2px] transition-opacity duration-500 group-hover:opacity-100">
+                  <div className="absolute inset-0 grid place-items-center bg-ink/70 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
                     <span className="grid size-16 -translate-y-6 place-items-center rounded-full bg-accent text-white transition-transform duration-500 group-hover:translate-y-0">
                       <Icon name="plus" className="size-7" />
                     </span>
                   </div>
-                  <span className="absolute left-4 top-4 rounded-full bg-ink/70 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+                  <span className="absolute left-4 top-4 rounded-full bg-ink/85 px-3 py-1 text-xs font-semibold text-white">
                     {projectFilters.find((f) => f.key === p.category)?.label}
                   </span>
                 </div>

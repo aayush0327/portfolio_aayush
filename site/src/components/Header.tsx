@@ -91,7 +91,7 @@ export default function Header() {
     <>
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-          scrolled ? "border-b border-line bg-ink/80 py-3 backdrop-blur-xl" : "py-5"
+          scrolled ? "border-b border-line bg-ink/95 py-3" : "py-5"
         } ${hidden && !mobile ? "-translate-y-full" : ""}`}
       >
         <div className="container-x flex items-center justify-between gap-4">
@@ -196,7 +196,6 @@ function MobileMenu({ open, onClose, active }: { open: boolean; onClose: () => v
     <>
       <Overlay open={open} onClose={onClose} />
       <aside
-        data-lenis-prevent
         className={`fixed inset-y-0 left-0 z-[70] w-[min(320px,85vw)] overflow-y-auto border-r border-line bg-smoke p-6 transition-transform duration-500 ease-[cubic-bezier(.7,0,.3,1)] ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
@@ -262,7 +261,6 @@ function SidePanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     <>
       <Overlay open={open} onClose={onClose} />
       <aside
-        data-lenis-prevent
         className={`fixed inset-y-0 right-0 z-[70] w-[min(420px,90vw)] overflow-y-auto border-l border-line bg-smoke p-10 transition-transform duration-600 ease-[cubic-bezier(.7,0,.3,1)] ${
           open ? "translate-x-0" : "translate-x-full"
         }`}

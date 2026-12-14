@@ -32,16 +32,32 @@ export default function HeroToys() {
     const move = (e: PointerEvent) => {
       mx = e.clientX;
       my = e.clientY;
+      wake();
       // a finger has no "hover": once it lifts, let everything relax after a moment
       if (e.pointerType !== "mouse") {
         clearTimeout(release);
         release = window.setTimeout(() => (mx = my = -9999), 1400);
       }
     };
-    // centre of the element's untransformed wrapper, and the cursor offset from it
+    // Wrapper centres are cached and only re-measured on scroll/resize, so a frame never
+    // forces layout (reading positions between style writes was the main source of jank).
+    let dirty = true;
+    const centres = new Map<Element, [number, number]>();
+    const centreOf = (el: Element) => {
+      if (dirty) {
+        centres.clear();
+        dirty = false;
+      }
+      let c = centres.get(el);
+      if (!c) {
+        const r = el.getBoundingClientRect();
+        centres.set(el, (c = [r.left + r.width / 2, r.top + r.height / 2]));
+      }
+      return c;
+    };
     const rel = (el: HTMLElement) => {
-      const r = el.parentElement!.getBoundingClientRect();
-      const dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2);
+      const [cx, cy] = centreOf(el.parentElement!);
+      const dx = mx - cx, dy = my - cy;
       return { dx, dy, d: Math.hypot(dx, dy) || 1 };
     };
     const spring = (el: HTMLElement, tx: number, ty: number, extra = "") => {
@@ -55,10 +71,14 @@ export default function HeroToys() {
       return s;
     };
 
+    // The loop sleeps when nothing is moving and wakes on pointer movement.
+    let visible = false, running = false, wakeUntil = 0;
+    const settled = () => [...springs.values()].every((s) => Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.vx) + Math.abs(s.vy) < 0.3);
+
     const tick = () => {
       if (cube.current) {
         const { dx, dy, d } = rel(cube.current);
-        const s = spring(cube.current, d < 190 ? dx * 0.4 : 0, d < 190 ? dy * 0.4 : 0);
+        const s = spring(cube.current, d < 190 ? dx * 0.4 : 0, d < 190 ? dy * 0.4 : 0, "");
         cube.current.style.transform += ` rotate(${(s.x * 0.4).toFixed(1)}deg)`;
       }
       if (dot.current) {
@@ -72,9 +92,9 @@ export default function HeroToys() {
         if (near !== wow) setSurprised((wow = near));
         pupils.current.forEach((p) => {
           if (!p) return;
-          const r = p.parentElement!.getBoundingClientRect();
-          const ex = mx - (r.left + r.width / 2), ey = my - (r.top + r.height / 2);
-          const k = Math.min(1, Math.hypot(ex, ey) / 120) * 6 / (Math.hypot(ex, ey) || 1);
+          const [ecx, ecy] = centreOf(p.parentElement!);
+          const ex = mx - ecx, ey = my - ecy;
+          const k = (Math.min(1, Math.hypot(ex, ey) / 120) * 6) / (Math.hypot(ex, ey) || 1);
           p.style.transform = `translate(${(ex * k).toFixed(1)}px, ${(ey * k).toFixed(1)}px)`;
         });
       }
@@ -85,14 +105,25 @@ export default function HeroToys() {
         // lean towards the cursor a little
         hand.current.style.transform = near ? `rotate(${Math.max(-25, Math.min(25, Math.atan2(dy, dx) * 8)).toFixed(1)}deg)` : "";
       }
-      raf = requestAnimationFrame(tick);
+      if (visible && (performance.now() < wakeUntil || !settled())) raf = requestAnimationFrame(tick);
+      else running = false;
     };
+    const wake = () => {
+      wakeUntil = performance.now() + 1500;
+      if (visible && !running) {
+        running = true;
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    const invalidate = () => (dirty = true);
 
     const io = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(raf);
-      if (e.isIntersecting) raf = requestAnimationFrame(tick);
+      visible = e.isIntersecting;
+      if (visible) wake();
     });
     if (root.current) io.observe(root.current);
+    window.addEventListener("scroll", invalidate, { passive: true });
+    window.addEventListener("resize", invalidate);
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerdown", move);
     return () => {
@@ -101,6 +132,8 @@ export default function HeroToys() {
       io.disconnect();
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerdown", move);
+      window.removeEventListener("scroll", invalidate);
+      window.removeEventListener("resize", invalidate);
     };
   }, []);
 

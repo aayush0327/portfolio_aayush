@@ -50,7 +50,6 @@ export default function Modal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        data-lenis-prevent
         className={`thin-scroll relative max-h-[88vh] w-full overflow-y-auto rounded-3xl border border-line bg-smoke p-6 sm:p-10 transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
           wide ? "max-w-4xl" : "max-w-lg"
         } ${className} ${open ? "translate-y-0 scale-100" : "translate-y-8 scale-95"}`}

@@ -1,6 +1,5 @@
 import type { Block } from "@/data/case-studies";
 import Inline from "./Inline";
-import Mermaid from "./Mermaid";
 import FlowDiagram from "./FlowDiagram";
 
 /** Renders a section's content blocks with a consistent editorial style. */
@@ -42,7 +41,7 @@ function BlockView({ b }: { b: Block }) {
     case "table":
       return (
         <figure className="my-8">
-          <div className="overflow-x-auto rounded-2xl border border-line" data-lenis-prevent-wheel>
+          <div className="overflow-x-auto rounded-2xl border border-line">
             <table className="w-full min-w-[520px] border-collapse text-left text-sm">
               <thead className="bg-panel">
                 <tr>
@@ -69,8 +68,6 @@ function BlockView({ b }: { b: Block }) {
           {b.caption && <figcaption className="mt-3 text-xs text-muted">{b.caption}</figcaption>}
         </figure>
       );
-    case "mermaid":
-      return <Mermaid code={b.code} caption={b.caption} />;
     case "flow":
       return <FlowDiagram flow={b.flow} caption={b.caption} />;
     case "callout":

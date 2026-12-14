@@ -215,29 +215,35 @@ export default function CoreDefender() {
       ctx.beginPath();
       ctx.arc(cx, cy, rs, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.save();
-      ctx.shadowColor = C.accent;
-      ctx.shadowBlur = 18 * S;
-      ctx.strokeStyle = C.soft;
+      // glow = a wide translucent arc under the shield (canvas shadowBlur is too slow per frame)
       ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(59,130,246,.22)";
+      ctx.lineWidth = 20 * S;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rs, shield - ARC, shield + ARC);
+      ctx.stroke();
+      ctx.strokeStyle = C.soft;
       ctx.lineWidth = 7 * S;
       ctx.beginPath();
       ctx.arc(cx, cy, rs, shield - ARC, shield + ARC);
       ctx.stroke();
-      ctx.restore();
 
       // core
       const g = ctx.createRadialGradient(cx - core * 0.4, cy - core * 0.4, core * 0.1, cx, cy, core);
       g.addColorStop(0, hurt > 0 ? C.error : C.soft);
       g.addColorStop(1, hurt > 0 ? "#7f1d1d" : "#1e3a8a");
-      ctx.save();
-      ctx.shadowColor = hurt > 0 ? C.error : C.accent;
-      ctx.shadowBlur = (40 + glow * 40) * S;
+      // halo as a radial gradient instead of shadowBlur
+      const halo = ctx.createRadialGradient(cx, cy, core * 0.8, cx, cy, core * (2.1 + glow * 0.6));
+      halo.addColorStop(0, hurt > 0 ? "rgba(248,113,113,.45)" : "rgba(59,130,246,.4)");
+      halo.addColorStop(1, "rgba(59,130,246,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, core * (2.1 + glow * 0.6), 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(cx, cy, core * (1 + glow * 0.06), 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
       ctx.fillStyle = "#fff";
       ctx.font = `800 ${Math.round(40 * S)}px ${font}`;
       ctx.textAlign = "center";
@@ -325,7 +331,7 @@ export default function CoreDefender() {
 
       {phase !== "play" && (
         <div className="absolute inset-x-0 bottom-4 flex justify-center px-4">
-          <div className="flex max-w-md flex-col items-center gap-3 rounded-2xl border border-line bg-ink/80 px-5 py-4 text-center backdrop-blur">
+          <div className="flex max-w-md flex-col items-center gap-3 rounded-2xl border border-line bg-ink/90 px-5 py-4 text-center">
             {phase === "over" ? (
               <p className="font-title text-sm font-bold text-white">
                 Core down! Score {result.score} · <span className="text-gold">Best {result.best}</span>
