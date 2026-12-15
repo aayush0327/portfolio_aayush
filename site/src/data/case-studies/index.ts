@@ -4,6 +4,7 @@ import { sapCopilot } from "./sap-copilot";
 import { policyImpact } from "./policy-impact";
 import { myBotGenie } from "./mybotgenie";
 import { dprAppraisal } from "./dpr-appraisal";
+import { logisticsErp } from "./logistics-erp";
 
 export * from "./types";
 
@@ -15,7 +16,7 @@ export const categories: { key: CategoryKey; label: string; blurb: string }[] = 
 ];
 
 /** Register new case studies here; order defines previous/next navigation. */
-export const caseStudies: CaseStudy[] = [bodhaiq, sapCopilot, myBotGenie, dprAppraisal, policyImpact];
+export const caseStudies: CaseStudy[] = [bodhaiq, sapCopilot, myBotGenie, dprAppraisal, policyImpact, logisticsErp];
 
 export const getCaseStudy = (slug: string) => caseStudies.find((c) => c.slug === slug);
 

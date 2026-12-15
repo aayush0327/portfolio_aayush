@@ -222,13 +222,13 @@ export const projects: Project[] = [
     tagline: "Multi-tenant production ERP",
     category: "erp",
     summary:
-      "Production-grade logistics ERP covering orders, warehouse, transportation, ICD and billing.",
+      "Two logistics ERPs: an inland container depot system I designed, built and deployed end to end, now in production, and a multi-company transport ERP where I built the workshop job-card workflow and trip, fuel and sales features.",
     points: [
-      "End-to-end flows: orders, transport, manifest import, container tracking, yard allocation, gate operations, storage and billing.",
-      "Multi-tenant isolation, RBAC, workflow validations and audit logging.",
-      "FastAPI, Next.js, PostgreSQL, Alembic migrations and Dockerized deployment.",
+      "Gate-in, gate-out, loading advice and gate passes: a container can't leave until it is grounded, billed and released.",
+      "TallyPrime sync that runs after the invoice commits, so an accounting outage never blocks billing; rejected vouchers are caught even when Tally replies 200.",
+      "Job cards for truck repairs: parts are requested and reserved first, and leave stock only after approval, on a multi-company FastAPI and PostgreSQL backend.",
     ],
-    stack: ["FastAPI", "Next.js", "PostgreSQL", "Alembic", "Docker"],
+    stack: ["FastAPI", "Next.js", "PostgreSQL", "TallyPrime", "Celery", "Docker"],
     hue: 205,
   },
 ];
