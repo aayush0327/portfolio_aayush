@@ -55,7 +55,7 @@ export default function Toc({ items }: { items: Item[] }) {
       </nav>
 
       {/* Mobile */}
-      <nav aria-label="Table of contents" className="sticky top-0 z-30 -mx-4 border-y border-line bg-ink/95 px-4 lg:hidden">
+      <nav aria-label="Table of contents" className="sticky top-[65px] z-40 -mx-4 border-y border-line bg-ink/95 px-4 lg:hidden">
         <button
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
